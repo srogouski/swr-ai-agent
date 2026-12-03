@@ -1,0 +1,29 @@
+node_modules
+.next
+dist
+.data
+.env
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.vs/
+
+# Build info
+tsconfig.tsbuildinfo
+mcp.servers.json
+
+# Local artifacts
+chat_response.txt
+cookies*.txt

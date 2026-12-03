@@ -1,0 +1,20 @@
+{
+  "defaultServer": "local-http",
+  "servers": {
+    "local-http": {
+      "transport": "http",
+      "url": "http://127.0.0.1:8000/mcp"
+    },
+    "local-sse": {
+      "transport": "sse",
+      "url": "http://127.0.0.1:3001/sse"
+    },
+    "secured-http": {
+      "transport": "http",
+      "url": "https://example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN"
+      }
+    }
+  }
+}
