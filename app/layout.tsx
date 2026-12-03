@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "SWR AI Agent",
   description: "Web chat client for MCP server tools",
   icons: {
-    icon: "/favicon.ico",
+    icon: { url: "/favicon.svg", type: "image/svg+xml" },
   },
 };
 
