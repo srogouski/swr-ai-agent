@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
   const fallbackDefaultModel = allowedModels[0] || configuredDefaultModel || "gpt-4.1-mini";
 
   const encoder = new TextEncoder();
+  let streamError: unknown;
 
   function sseEvent(type: string, payload: unknown): Uint8Array {
     return encoder.encode(`data: ${JSON.stringify({ type, ...( typeof payload === "object" && payload !== null ? payload : { value: payload }) })}
@@ -238,7 +239,7 @@ const ALL_SERVERS_KEY = "__all__";
             return `- **${r.value.serverName}**: ${toolNames.join(", ")}`;
           })
           .join("\n");
-        const serverToolContext = connectedServers.length > 1 && serverToolIndex
+        const serverToolContext = connectedServers.length > 0 && serverToolIndex
           ? `\n\n## Connected MCP Servers and Their Tools\n${serverToolIndex}`
           : "";
 
@@ -246,6 +247,7 @@ const ALL_SERVERS_KEY = "__all__";
           model: getLanguageModel(model),
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           tools: mergedTools as any,
+          onError: ({ error }) => { streamError = error; },
           prompt,
           system: `${userContext}
 
@@ -258,9 +260,7 @@ Label: value
 [/CHART]
 Where "type" is one of: bar, pie, line, area. Each line inside must be exactly "Label: number" (e.g. "Active Users: 115391"). Put one data point per line. The UI will render the chart automatically. Never use ASCII charts, code fences, or prose descriptions for chart data.
 
-Tool retry rule: If a tool call returns an error or unexpected result, try a different approach or adjusted parameters exactly ONCE. If the same tool fails twice in a row, stop retrying immediately and explain to the user what went wrong, what was attempted, and what information they could provide to help resolve it. Never call the same tool more than twice consecutively in a single response.
-
-Live Events workflow rule: When calling GetEventBookings for a specific event and you only have a story number (e.g. "L159277"), you MUST call GetLiveEventById first with that story number to retrieve the EventId GUID, then pass that GUID as event_id to GetEventBookings. Never pass a story number directly to GetEventBookings.${resourceContext ? `\n\n${resourceContext}` : ""}${serverToolContext}`,
+Tool retry rule: If a tool call returns an error or unexpected result, try a different approach or adjusted parameters exactly ONCE. If the same tool fails twice in a row, stop retrying immediately and explain to the user what went wrong, what was attempted, and what information they could provide to help resolve it. Never call the same tool more than twice consecutively in a single response.${resourceContext ? `\n\n${resourceContext}` : ""}${serverToolContext}`,
 
 
           stopWhen: stepCountIs(10),
@@ -327,7 +327,7 @@ Live Events workflow rule: When calling GetEventBookings for a specific event an
       } catch (error) {
         console.error("Chat route error:", error);
         controller.enqueue(sseEvent("error", {
-          error: error instanceof Error ? error.message : "Failed to process chat request.",
+          error: describeChatError(error, streamError),
         }));
         controller.close();
       } finally {
@@ -599,4 +599,16 @@ async function fetchPromptContext(
     promptCache.set(serverUrl, { content: "", fetchedAt: Date.now() });
     return "";
   }
+}
+
+/** Turns a chat failure into a message the user can act on. */
+function describeChatError(error: unknown, streamError: unknown): string {
+  // streamText hides the provider error behind a generic "No output generated" error.
+  const cause = streamError ?? error;
+  const status = (cause as { statusCode?: number } | null)?.statusCode;
+  const message = cause instanceof Error ? cause.message : "Failed to process chat request.";
+  if (status === 503 || status === 429) {
+    return `The model provider is busy or rate limited (${status}). Try again shortly or pick a different model. Details: ${message}`;
+  }
+  return message;
 }

@@ -206,6 +206,7 @@ export default function Page() {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let streamFailure: string | null = null;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -239,7 +240,8 @@ export default function Page() {
                 setLiveTools(prev => [...prev, toolMatch[1]]);
               }
             } else if (event.type === "error") {
-              throw new Error(event.error ?? "Unknown error");
+              // Not thrown here: the surrounding catch skips malformed events and would hide it.
+              streamFailure = event.error ?? "Unknown error";
             } else if (event.type === "result") {
               setStreamingContent("");
               if (event.sessionId) {
@@ -261,6 +263,8 @@ export default function Page() {
           }
         }
       }
+
+      if (streamFailure) throw new Error(streamFailure);
     } catch (requestError) {
       if (requestError instanceof Error && requestError.name === "AbortError") {
         setMessages(current => {
