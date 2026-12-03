@@ -5,7 +5,6 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import MessageChart from "../components/MessageChart";
 import RenderedMessage from "../components/RenderedMessage";
 import ToolCallTimeline from "../components/ToolCallTimeline";
-import CatalogDrawer, { type CatalogDrawerState } from "../components/CatalogDrawer";
 import ModelPickerModal from "../components/ModelPickerModal";
 import SaveSessionModal from "../components/SaveSessionModal";
 import SavedSessionsSidebar from "../components/SavedSessionsSidebar";
@@ -57,7 +56,6 @@ export default function Page() {
   const [currentSavedSessionId, setCurrentSavedSessionId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [currentSavedSessionName, setCurrentSavedSessionName] = useState<string>("");
-  const [catalogDrawer, setCatalogDrawer] = useState<CatalogDrawerState | null>(null);
   const [selectedModel, setSelectedModel] = useState<string>(
     () => (typeof window === "undefined" ? "" : (window.localStorage.getItem("preferred-model") ?? ""))
   );
@@ -112,33 +110,6 @@ export default function Page() {
     setTimeout(() => setToast(null), 2500);
   }
 
-  async function openCatalogDrawer(id: string) {
-    setCatalogDrawer({ id, loading: true, item: null, error: null });
-    try {
-      const res = await fetch(`/api/catalog/${encodeURIComponent(id)}`);
-      const data = await res.json() as { item?: Record<string, unknown>; error?: string };
-      if (!res.ok) {
-        const msg = res.status === 404
-          ? "This item could not be found in the catalog. It may have been removed or the ID is no longer available."
-          : (data.error ?? "Something went wrong loading this item.");
-        setCatalogDrawer({ id, loading: false, item: null, error: msg });
-      } else {
-        const item = data.item ?? null;
-        if (item && item.status === "error") {
-          const code = typeof item.message === "string" && item.message.includes("404") ? 404 : 0;
-          const msg = code === 404
-            ? "This item could not be found in the catalog. It may have been removed or the ID is no longer available."
-            : (typeof item.message === "string" ? item.message : "Something went wrong loading this item.");
-          setCatalogDrawer({ id, loading: false, item: null, error: msg });
-        } else {
-          setCatalogDrawer({ id, loading: false, item, error: null });
-        }
-      }
-    } catch (err) {
-      setCatalogDrawer({ id, loading: false, item: null, error: err instanceof Error ? err.message : "Failed to load item." });
-    }
-  }
-
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -149,18 +120,6 @@ export default function Page() {
       el.scrollTop = el.scrollHeight;
     }
   }
-
-  useEffect(() => {
-    (window as unknown as { __sendPrompt?: (text: string) => void }).__sendPrompt = (text: string) => {
-      setInput(text);
-      setTimeout(() => {
-        document.querySelector<HTMLFormElement>("form")?.requestSubmit();
-      }, 50);
-    };
-    (window as unknown as { __openCatalogDrawer?: (id: string) => void }).__openCatalogDrawer = (id: string) => {
-      void openCatalogDrawer(id);
-    };
-  }, []);
 
   useEffect(() => {
     const existingSessionId = window.localStorage.getItem(sessionStorageKey) ?? "";
@@ -1011,20 +970,6 @@ export default function Page() {
         }}>
           {toast}
         </div>
-      )}
-
-      {/* Catalog Item Drawer */}
-      {catalogDrawer && (
-        <CatalogDrawer
-          state={catalogDrawer}
-          onClose={() => setCatalogDrawer(null)}
-          onAskMore={(id) => {
-            setCatalogDrawer(null);
-            (window as unknown as { __sendPrompt?: (p: string) => void }).__sendPrompt?.(
-              `Give me more details about catalog item ${id}`
-            );
-          }}
-        />
       )}
 
       {/* Save Session Modal */}

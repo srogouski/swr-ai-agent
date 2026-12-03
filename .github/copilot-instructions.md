@@ -31,7 +31,7 @@ SWR AI Agent is a general-purpose Next.js web client and API layer that:
 
 ### API Layer
 
-- `app/api/auth/login/route.ts`: validates credentials via the placeholder auth provider and sets `eap_session` cookie
+- `app/api/auth/login/route.ts`: validates credentials via the placeholder auth provider and sets `swr_session` cookie
 - `app/api/auth/me/route.ts`: restores authenticated user from cookie
 - `app/api/auth/logout/route.ts`: clears cookie
 - `app/api/servers/route.ts`: returns configured server list (adds synthetic `__all__` when multiple)
@@ -53,7 +53,7 @@ SWR AI Agent is a general-purpose Next.js web client and API layer that:
 
 ### Authentication and Scope
 
-- Session cookie name: `eap_session`
+- Session cookie name: `swr_session`
 - Cookie contains encrypted user payload (HS256 JWT via `SESSION_SECRET`)
 - Authentication and authorization plan is TBD; `organizationId` and related session fields are placeholders
 

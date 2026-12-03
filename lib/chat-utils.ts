@@ -113,16 +113,6 @@ export function renderChartAsHtml(content: string): string {
   return `<div class="chart-data"><strong>Chart Data (${chart.type})</strong><table><thead><tr><th>Label</th><th style="text-align:right">Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-// ─── Catalog ID linkification ────────────────────────────────────────────────
-
-export function linkifyCatalogIds(content: string): string {
-  return content.replace(/(<[^>]*>)|(?<![/\w\-])(\b[a-f0-9]{32}\b|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})(?![/\w\-])/gi, (match, tag, id) => {
-    if (tag) return tag;
-    const normalizedId = id.replace(/-/g, "");
-    return `<a href="#" onclick="window.__openCatalogDrawer('${normalizedId}'); return false;" style="color:#60a5fa;text-decoration:underline dotted;cursor:pointer;font-family:monospace;font-size:0.95em;" title="Look up catalog item ${normalizedId}">${id}</a>`;
-  });
-}
-
 // ─── JSON helpers ────────────────────────────────────────────────────────────
 
 export function stripMcpContent(output: unknown): unknown {

@@ -6,7 +6,7 @@
  * Minimal AI prompt input for embedding in external apps (e.g. Angular admin portal).
  * No auth UI, no message thread, no header — just a text box and submit button.
  *
- * Auth: the host app is responsible for setting the eap_session cookie via
+ * Auth: the host app is responsible for setting the swr_session cookie via
  *   POST /api/auth/login before mounting this component.
  *
  * Events dispatched on the container div (bubbles + composed for shadow DOM):

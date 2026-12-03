@@ -42,7 +42,7 @@ export async function POST() {
   const sessionUser = result.user;
   const token = await encryptSession(sessionUser);
   const cookieStore = await cookies();
-  cookieStore.set("eap_session", token, {
+  cookieStore.set("swr_session", token, {
     httpOnly: true,
     secure: false,
     sameSite: "lax",

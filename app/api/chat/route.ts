@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   // Read session cookie here — must be outside the ReadableStream callback
   // because Next.js request context is not available inside async stream constructors
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("eap_session");
+  const sessionCookie = cookieStore.get("swr_session");
   const sessionUser = sessionCookie?.value
     ? await decryptSession(sessionCookie.value)
     : null;
@@ -193,30 +193,7 @@ const ALL_SERVERS_KEY = "__all__";
         }
 
         const toolCount = Object.keys(mergedTools).length;
-        controller.enqueue(sseEvent("status", { message: `${toolCount} tools available. Checking request...` }));
-
-        const directSalesResult = await tryHandleSalesAssistedDownloads(message, mergedTools);
-
-        if (directSalesResult) {
-          const formattedDirectResult = linkifyCatalogIds(prettifyResponseText(directSalesResult));
-          session = appendMessage(session, "assistant", formattedDirectResult);
-          await saveSession(session);
-
-          const directToolsUsed = /not available/i.test(formattedDirectResult)
-            ? []
-            : ["SearchSalesAssistedDownloads"];
-
-          controller.enqueue(sseEvent("result", {
-            sessionId: session.id,
-            serverName: session.serverName,
-            text: formattedDirectResult,
-            toolsUsed: directToolsUsed,
-            toolCount,
-            mcpResults: [],
-          }));
-          controller.close();
-          return;
-        }
+        controller.enqueue(sseEvent("status", { message: `${toolCount} tools available.` }));
 
         const allowedModels = await getAllowedModelIds();
         const configuredDefault = (process.env.OPENAI_MODEL ?? "").trim();
@@ -274,7 +251,7 @@ const ALL_SERVERS_KEY = "__all__";
 
 Today's date is ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}.
 
-${promptContext ? `${promptContext}\n\n` : ""}You are a helpful assistant with MCP tools. When a user asks for data retrieval, use tools as needed and always provide a concise final answer. This chat UI fully renders HTML and inline CSS styles — you may use HTML tags such as <table>, <thead>, <tbody>, <tr>, <th>, <td>, <span>, <div>, <b>, <i>, <ul>, <li>, etc., with inline style attributes (e.g. style="color:red; font-weight:bold") when it would improve clarity or presentation. IMPORTANT: When outputting HTML, always write it as raw HTML inline in your response — never wrap it in markdown code fences (do not use \`\`\`html or \`\`\`). Raw HTML will be rendered live in the UI. Format responses using these rules: (1) When returning 2 or more records that each have multiple fields (e.g. users, accounts, products, events), ALWAYS use a markdown table with pipe-separated columns and a separator row (e.g. | Name | Email |\n|---|---|\n| value | value |) — even if the user did not explicitly ask for a table. Choose the most relevant columns; do not include every field if it would make the table too wide. IMPORTANT: When any column contains catalog item IDs (32-character hex strings), always output the raw ID as plain text — never wrap it in an <a> tag. The UI automatically converts bare IDs into clickable links. (2) For a simple list where records have only a name/title and no meaningful sub-fields, use a numbered list. (3) For a single record's full details, use a two-column markdown table with columns 'Field' and 'Value' (e.g. | Field | Value |\n|---|---|\n| User ID | 123 |) — do not use plain labeled lines. (4) When the user asks for a chart or visual, output a structured chart block using this EXACT format — no other text, no prose, no explanation outside the block:
+${promptContext ? `${promptContext}\n\n` : ""}You are a helpful assistant with MCP tools. When a user asks for data retrieval, use tools as needed and always provide a concise final answer. This chat UI fully renders HTML and inline CSS styles — you may use HTML tags such as <table>, <thead>, <tbody>, <tr>, <th>, <td>, <span>, <div>, <b>, <i>, <ul>, <li>, etc., with inline style attributes (e.g. style="color:red; font-weight:bold") when it would improve clarity or presentation. IMPORTANT: When outputting HTML, always write it as raw HTML inline in your response — never wrap it in markdown code fences (do not use \`\`\`html or \`\`\`). Raw HTML will be rendered live in the UI. Format responses using these rules: (1) When returning 2 or more records that each have multiple fields (e.g. users, accounts, products, events), ALWAYS use a markdown table with pipe-separated columns and a separator row (e.g. | Name | Email |\n|---|---|\n| value | value |) — even if the user did not explicitly ask for a table. Choose the most relevant columns; do not include every field if it would make the table too wide. (2) For a simple list where records have only a name/title and no meaningful sub-fields, use a numbered list. (3) For a single record's full details, use a two-column markdown table with columns 'Field' and 'Value' (e.g. | Field | Value |\n|---|---|\n| User ID | 123 |) — do not use plain labeled lines. (4) When the user asks for a chart or visual, output a structured chart block using this EXACT format — no other text, no prose, no explanation outside the block:
 [CHART:type]
 Label: value
 Label: value
@@ -332,7 +309,7 @@ Live Events workflow rule: When calling GetEventBookings for a specific event an
         const finalText = await result.text;
         const finalToolResults = await result.toolResults;
         const assistantText = buildAssistantText(finalText, finalToolResults);
-        const formattedAssistantText = linkifyCatalogIds(prettifyResponseText(assistantText));
+        const formattedAssistantText = prettifyResponseText(assistantText);
         const toolsUsed = Array.from(observedTools);
         session = appendMessage(session, "assistant", formattedAssistantText);
         await saveSession(session);
@@ -445,137 +422,6 @@ function sanitizeToolName(name: string): string {
   return sanitized || "tool";
 }
 
-async function tryHandleSalesAssistedDownloads(
-  message: string,
-  tools: Record<string, unknown>,
-): Promise<string | null> {
-  if (!/sales\s+assisted\s+downloads/i.test(message)) {
-    return null;
-  }
-
-  const tool = tools.SearchSalesAssistedDownloads as {
-    execute?: (input: unknown, options?: unknown) => Promise<unknown>;
-  };
-  if (!tool?.execute) {
-    return "Sales-assisted-download tool is not available on the connected MCP server.";
-  }
-
-  const orgIdMatch = message.match(/org(?:anization)?\s+id\s+['\"]?(\d+)['\"]?/i)
-    ?? message.match(/\bid\s+['\"]?(\d+)['\"]?/i);
-  const organizationId = orgIdMatch ? Number.parseInt(orgIdMatch[1], 10) : undefined;
-
-  const dateRangeMatch = message.match(/from\s+(.+?)\s+to\s+(.+?)(?:\s+for\b|\.|$)/i);
-  const fromRaw = dateRangeMatch?.[1]?.trim();
-  const toRaw = dateRangeMatch?.[2]?.trim();
-
-  const fromDate = normalizeDate(fromRaw);
-  const toDate = normalizeDate(toRaw);
-
-  if (!organizationId || !fromDate || !toDate) {
-    return null;
-  }
-
-  const mediaTypeMask = inferMediaTypeMask(message);
-
-  const result = await tool.execute({
-    organization_id: organizationId,
-    from_date: fromDate,
-    to_date: toDate,
-    media_type_mask: mediaTypeMask,
-  });
-
-  const payload = extractSalesPayload(result);
-  const rows = payload?.dataSet?.table ?? [];
-
-  if (rows.length === 0) {
-    return `There are no sales-assisted downloads for organization ID ${organizationId} from ${fromDate} to ${toDate}${mediaTypeMask === 2 ? " for Photo media type" : ""}.`;
-  }
-
-  const totalRows = Number(rows[0]?.totalRows ?? rows.length);
-  const previewRows = rows.slice(0, 20);
-  const preview = previewRows
-    .map((row, index) => {
-      const downloadDate = asText(row.downloadDate) ?? "n/a";
-      const headline = asText(row.headLine) ?? "(no headline)";
-      const firstName = asText(row.firstName) ?? "";
-      const lastName = asText(row.lastName) ?? "";
-      const user = `${firstName} ${lastName}`.trim() || "(unknown user)";
-      const price = asNumber(row.price);
-      const mediaType = asText(row.mediaTypeName) ?? "n/a";
-
-      return [
-        `${index + 1}) Date: ${downloadDate}`,
-        `  User: ${user}`,
-        `  Media: ${mediaType}`,
-        `  Price: $${price.toFixed(2)}`,
-        `  Headline: ${headline}`,
-      ].join("\n");
-    })
-    .join("\n\n");
-
-  const suffix = totalRows > previewRows.length
-    ? `\n\nShowing first ${previewRows.length} of ${totalRows} rows.`
-    : "";
-
-  return `Found ${totalRows} sales-assisted download rows for organization ID ${organizationId} from ${fromDate} to ${toDate}${mediaTypeMask === 2 ? " for Photo media type" : ""}.\n\n${preview}${suffix}`;
-}
-
-function extractSalesPayload(result: unknown): { dataSet?: { table?: Array<Record<string, unknown>> } } | null {
-  if (result && typeof result === "object") {
-    const maybeResult = result as {
-      structuredContent?: unknown;
-      content?: Array<{ type?: string; text?: string }>;
-    };
-
-    if (maybeResult.structuredContent && typeof maybeResult.structuredContent === "object") {
-      return maybeResult.structuredContent as { dataSet?: { table?: Array<Record<string, unknown>> } };
-    }
-
-    const textPart = maybeResult.content?.find(part => part?.type === "text" && typeof part.text === "string")?.text;
-    if (textPart) {
-      try {
-        return JSON.parse(textPart) as { dataSet?: { table?: Array<Record<string, unknown>> } };
-      } catch {
-        return null;
-      }
-    }
-  }
-
-  return null;
-}
-
-function normalizeDate(value: string | undefined): string | null {
-  if (!value) {
-    return null;
-  }
-
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-
-  const year = parsed.getFullYear();
-  const month = String(parsed.getMonth() + 1).padStart(2, "0");
-  const day = String(parsed.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function inferMediaTypeMask(message: string): number {
-  if (/\bphoto\b/i.test(message)) {
-    return 2;
-  }
-
-  return 31;
-}
-
-function asText(value: unknown): string | null {
-  return typeof value === "string" ? value : null;
-}
-
-function asNumber(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : 0;
-}
-
 function isMarkdownTableLine(line: string): boolean {
   return /^\s*\|.*\|\s*$/.test(line);
 }
@@ -628,31 +474,6 @@ function prettifyResponseText(text: string): string {
     .replace(/(\n\d+\. .+)\n\n(   )/g, "$1\n$2")  // remove blank line between name and first detail
     .replace(/\n{3,}/g, "\n\n")
     .trimEnd();
-}
-
-function linkifyCatalogIds(content: string): string {
-  const urlPattern = /https?:\/\/[^\s<>"]+/gi;
-  const segments = content.split(urlPattern);
-  const urls = content.match(urlPattern) ?? [];
-  const idPattern = /(<[^>]*>)|(?<![/\w\-])(\b[a-f0-9]{32}\b|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})(?![/\w\-])/gi;
-
-  const linkifiedSegments = segments.map(segment =>
-    segment.replace(idPattern, (match, tag, id) => {
-      if (tag) return tag;
-      const normalizedId = id.replace(/-/g, "");
-      return `<a href="#" onclick="window.__sendPrompt('Get catalog item ${normalizedId}'); return false;" style="color:#60a5fa;text-decoration:underline dotted;cursor:pointer;font-family:monospace;font-size:0.95em;" title="Look up catalog item ${normalizedId}">${id}</a>`;
-    })
-  );
-
-  let rebuilt = "";
-  for (let i = 0; i < linkifiedSegments.length; i += 1) {
-    rebuilt += linkifiedSegments[i];
-    if (i < urls.length) {
-      rebuilt += urls[i];
-    }
-  }
-
-  return rebuilt;
 }
 
 function isNoisyChartLine(line: string): boolean {

@@ -38,7 +38,7 @@ export type NamedSessionSummary = Omit<NamedSession, "messages">;
 async function getSessionUser() {
   try {
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("eap_session");
+    const sessionCookie = cookieStore.get("swr_session");
     if (!sessionCookie?.value) return null;
     return await decryptSession(sessionCookie.value);
   } catch {

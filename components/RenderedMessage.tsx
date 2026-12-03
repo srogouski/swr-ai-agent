@@ -188,23 +188,7 @@ export default function RenderedMessage({ content }: { content: string }) {
               ? <code className={className}>{children}</code>
               : <code className="md-inline-code">{children}</code>
           ),
-          a: ({ href, children, title }) => {
-            if (href === "#" && title?.startsWith("Look up catalog item")) {
-              return (
-                <a
-                  href="#"
-                  title={title}
-                  style={{ color: "#60a5fa", textDecoration: "underline dotted", cursor: "pointer", fontFamily: "monospace", fontSize: "0.95em" }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const id = title.replace("Look up catalog item ", "");
-                    (window as unknown as { __openCatalogDrawer?: (id: string) => void }).__openCatalogDrawer?.(id);
-                  }}
-                >
-                  {children}
-                </a>
-              );
-            }
+          a: ({ href, children }) => {
             return (
               <a href={href} target="_blank" rel="noopener noreferrer" className="md-link">
                 {children}

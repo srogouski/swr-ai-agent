@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     // Get the logged-in user for session ownership
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("eap_session");
+    const sessionCookie = cookieStore.get("swr_session");
     const sessionUser = sessionCookie?.value
       ? await decryptSession(sessionCookie.value)
       : null;
