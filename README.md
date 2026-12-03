@@ -1,6 +1,6 @@
-# APC AI Agent
+# SWR AI Agent
 
-An AI-powered operations agent for AP Commerce (APCBO). Built with Next.js and the Vercel AI SDK, it connects to a FastMCP server to provide a chat interface for managing organizations, users, products, packages, and dashboard access.
+A general-purpose AI agent. Built with Next.js and the Vercel AI SDK, it connects to a FastMCP server to provide a chat interface for working with the tools that server exposes.
 
 ---
 
@@ -11,14 +11,14 @@ Before setting up, make sure you have the following installed:
 - [Node.js](https://nodejs.org/) v18 or higher
 - [npm](https://www.npmjs.com/) (comes with Node.js)
 - Git
-- Access to a running APCBO MCP server (separate environment)
+- Access to a running MCP server (separate environment)
 
 ---
 
 ## Project Structure
 
 ```
-APC-AI-Agent/
+swr-ai-agent/
 ├── app/                      # Next.js frontend (UI + API routes)
 │   ├── api/
 │   │   ├── auth/
@@ -31,7 +31,7 @@ APC-AI-Agent/
 ├── components/
 │   ├── AuthContext.tsx        # React auth state — session restore, login, logout
 │   ├── AuthGate.tsx           # Blocks chat until authenticated, UserBadge for header
-│   └── LoginScreen.tsx        # AP-branded login form
+│   └── LoginScreen.tsx        # Login form
 ├── src/lib/
 │   ├── auth-session.ts        # Session encrypt/decrypt (jose JWT), system context builder
 │   ├── server-registry.ts     # MCP server config loader
@@ -48,7 +48,7 @@ APC-AI-Agent/
 
 ```bash
 git clone https://github.com/srogouski/swr-ai-agent.git
-cd apc-ai-agent
+cd swr-ai-agent
 ```
 
 ---
@@ -234,7 +234,7 @@ For full deployment setup instructions, see `FARGATE-MIGRATION-README.md`.
 | `app/api/auth/logout/route.ts` | Clears session cookie |
 | `components/AuthContext.tsx` | React state management for auth |
 | `components/AuthGate.tsx` | Blocks chat UI until authenticated |
-| `components/LoginScreen.tsx` | AP-branded login form |
+| `components/LoginScreen.tsx` | Login form |
 | `deploy.ps1` | Deployment script for ECS Fargate |
 | `FARGATE-MIGRATION-README.md` | Full Fargate setup and migration guide |
 | `CHANGELOG.md` | Task definition revision history |
