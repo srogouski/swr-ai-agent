@@ -2,44 +2,22 @@
  * POST /api/auth/auto-login
  *
  * Server-side auto-login using credentials stored in environment variables.
- * Intended for embedded/PoC use only (e.g. Angular admin portal where the
- * host app does not have its own auth flow yet).
+ * Intended for embedded/PoC use only.
  *
- * Only works when DEMO_USERNAME and DEMO_PASSWORD are set.
+ * Only works when DEMO_USERNAME and DEMO_PASSWORD are set. They are validated
+ * through src/lib/auth-provider.ts (PLACEHOLDER until the final authentication
+ * plan is determined).
  * The standalone Next.js app never calls this endpoint.
  */
 
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { encryptSession, type SessionUser } from "../../../../src/lib/auth-session";
+import { encryptSession } from "../../../../src/lib/auth-session";
+import { authenticate } from "../../../../src/lib/auth-provider";
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204 });
 }
-
-const EBIZ_BASE_URL =
-  process.env.EBIZ_BASE_URL ?? "https://apcapi-usw2.aptechlab.com/eBizGatewayService";
-
-const EBIZ_AUTH_URL = `${EBIZ_BASE_URL}/user/AuthenticateAndGetUser/request`;
-
-const APPLICATION_ID = 64;
-
-const UserStatus = { Active: 1, Inactive: 0, Expired: 2 } as const;
-
-type EBizAuthResponse = {
-  StatusCode: number;
-  StatusMessage: string;
-  UserData?: {
-    UserId: number;
-    LoginName: string;
-    FirstName: string;
-    LastName: string;
-    OrganizationId: number;
-    OrganizationName: string;
-    ApplicationMask: number;
-    Status: number;
-  };
-};
 
 export async function POST() {
   const loginName = process.env.DEMO_USERNAME?.trim();
@@ -52,58 +30,16 @@ export async function POST() {
     );
   }
 
-  let ebiz: EBizAuthResponse;
-  try {
-    const res = await fetch(EBIZ_AUTH_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ loginName, password, applicationId: APPLICATION_ID }),
-    });
+  const result = await authenticate(loginName, password);
 
-    const raw = await res.json() as EBizAuthResponse & { Message?: string };
-
-    if (raw.Message && typeof raw.Message === "string") {
-      try {
-        ebiz = JSON.parse(raw.Message) as EBizAuthResponse;
-      } catch {
-        ebiz = raw;
-      }
-    } else {
-      ebiz = raw;
+  if (!result.ok) {
+    if (result.reason === "not_configured") {
+      return NextResponse.json({ error: "Authentication is not configured." }, { status: 503 });
     }
-  } catch (err) {
-    console.error("eBiz auto-login network error:", err);
-    return NextResponse.json(
-      { error: "Authentication service unavailable." },
-      { status: 503 },
-    );
-  }
-
-  if (ebiz.StatusCode !== 1 || !ebiz.UserData) {
-    console.error("eBiz auto-login failed:", ebiz.StatusMessage);
     return NextResponse.json({ error: "Auto-login failed. Check DEMO_USERNAME / DEMO_PASSWORD." }, { status: 401 });
   }
 
-  const u = ebiz.UserData;
-
-  if (u.Status === UserStatus.Inactive || u.Status === UserStatus.Expired) {
-    return NextResponse.json(
-      { error: "Auto-login account is inactive or expired." },
-      { status: 403 },
-    );
-  }
-
-  const sessionUser: SessionUser = {
-    userId:           u.UserId,
-    loginName:        u.LoginName,
-    firstName:        u.FirstName,
-    lastName:         u.LastName,
-    organizationId:   u.OrganizationId,
-    organizationName: u.OrganizationName,
-    applicationMask:  u.ApplicationMask,
-    status:           u.Status,
-  };
-
+  const sessionUser = result.user;
   const token = await encryptSession(sessionUser);
   const cookieStore = await cookies();
   cookieStore.set("eap_session", token, {

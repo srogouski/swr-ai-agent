@@ -1,11 +1,11 @@
-# APC AI Agent: Copilot Instructions
+# SWR AI Agent: Copilot Instructions
 
 Use this file as the primary repository context when generating code, reviewing changes, or answering questions.
 
 ## Mission
 
-APC AI Agent is a Next.js web client and API layer that:
-- Authenticates AP users against eBiz
+SWR AI Agent is a general-purpose Next.js web client and API layer that:
+- Authenticates users (placeholder credentials in `src/lib/auth-provider.ts`; final plan TBD)
 - Stores an encrypted HttpOnly session cookie
 - Connects to one or more MCP servers
 - Streams chat responses with tool calls via SSE
@@ -27,11 +27,11 @@ APC AI Agent is a Next.js web client and API layer that:
 - `app/page.tsx`: main chat UI, model selector, chart rendering, stream handling, named session UX
 - `components/AuthContext.tsx`: auth state machine, login/logout, session restore
 - `components/AuthGate.tsx`: blocks chat until authenticated
-- `components/LoginScreen.tsx`: eAP login form
+- `components/LoginScreen.tsx`: login form
 
 ### API Layer
 
-- `app/api/auth/login/route.ts`: validates eBiz credentials and sets `eap_session` cookie
+- `app/api/auth/login/route.ts`: validates credentials via the placeholder auth provider and sets `eap_session` cookie
 - `app/api/auth/me/route.ts`: restores authenticated user from cookie
 - `app/api/auth/logout/route.ts`: clears cookie
 - `app/api/servers/route.ts`: returns configured server list (adds synthetic `__all__` when multiple)
@@ -55,8 +55,7 @@ APC AI Agent is a Next.js web client and API layer that:
 
 - Session cookie name: `eap_session`
 - Cookie contains encrypted user payload (HS256 JWT via `SESSION_SECRET`)
-- Authenticated user context must scope data operations to `organizationId` by default
-- Login status behavior mirrors eAP Admin semantics for inactive/expired users
+- Authentication and authorization plan is TBD; `organizationId` and related session fields are placeholders
 
 ### Session Persistence
 
@@ -119,7 +118,8 @@ Core variables used by this app:
 - `MCP_HEADERS_JSON` (optional)
 - `AWS_REGION`
 - `DYNAMODB_TABLE`
-- `EBIZ_BASE_URL` (optional override)
+- `AUTH_PLACEHOLDER_USERNAME`
+- `AUTH_PLACEHOLDER_PASSWORD`
 
 ## Change Guidance for Copilot
 

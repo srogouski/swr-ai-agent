@@ -12,7 +12,7 @@ export type ChatMessage = {
 
 export type ChatSession = {
   id: string;
-  userId?: number;          // eAP user ID — scopes session to a specific user
+  userId?: number;          // user ID — scopes session to a specific user
   userLoginName?: string;   // for display/debug purposes
   serverName?: string;
   messages: ChatMessage[];

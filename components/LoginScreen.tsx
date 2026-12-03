@@ -3,7 +3,7 @@
 /**
  * components/LoginScreen.tsx
  *
- * AP-branded login form. Matches the existing globals.css design language
+ * Login form. Matches the existing globals.css design language
  * (IBM Plex Sans, Barlow Condensed, AP red #d0021b, AP black #111111).
  */
 
@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 
 export default function LoginScreen() {
-  const { loading, error, loginEAP, clearError } = useAuth();
+  const { loading, error, login, clearError } = useAuth();
   const [loginName, setLoginName] = useState("");
   const [password,  setPassword]  = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,7 +22,7 @@ export default function LoginScreen() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!loginName.trim() || !password.trim()) return;
-    await loginEAP({ loginName: loginName.trim(), password });
+    await login({ loginName: loginName.trim(), password });
   };
 
   const canSubmit = loginName.trim() && password.trim() && !loading;
@@ -74,7 +74,7 @@ export default function LoginScreen() {
               Sign In
             </div>
             <div style={{ fontSize: 12, color: "var(--ap-gray-500)" }}>
-                AP Commerce AI Agent
+                SWR AI Agent
             </div>
           </div>
 

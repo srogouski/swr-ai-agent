@@ -22,7 +22,7 @@ swr-ai-agent/
 ├── app/                      # Next.js frontend (UI + API routes)
 │   ├── api/
 │   │   ├── auth/
-│   │   │   ├── login/        # POST  — validates credentials via eBiz, sets session cookie
+│   │   │   ├── login/        # POST  — validates credentials, sets session cookie
 │   │   │   ├── me/           # GET   — returns current user from session cookie
 │   │   │   └── logout/       # POST  — clears session cookie
 │   │   ├── chat/             # Chat API route (SSE streaming)
@@ -79,7 +79,11 @@ Open `.env` and set:
 OPENAI_API_KEY=your_openai_api_key_here
 OPENAI_MODEL=gpt-4.1-mini
 SESSION_SECRET=your_session_secret_here
+AUTH_PLACEHOLDER_USERNAME=your_username
+AUTH_PLACEHOLDER_PASSWORD=your_password
 ```
+
+`AUTH_PLACEHOLDER_USERNAME` and `AUTH_PLACEHOLDER_PASSWORD` are the temporary login credentials used until the final authentication plan is determined (see [Authentication](#authentication)).
 
 Generate a `SESSION_SECRET` with:
 ```bash
@@ -121,10 +125,10 @@ Open your browser and go to: `http://localhost:3000`
 ## 6. Using the App
 
 1. Navigate to `http://localhost:3000` — the login screen will appear
-2. Enter your eAP credentials (same username and password as eAP Admin)
+2. Enter your username and password
 3. Once authenticated, select a server from the dropdown (e.g. `default-mcp-server`)
 4. Type a prompt in the chat box and press **Send** or **Enter**
-5. The agent will use the available tools to answer your request, scoped to your organization
+5. The agent will use the available tools to answer your request, scoped to your account
 6. Use **New Session** to reset the conversation
 7. Use **Print / Export Session** to export the full conversation
 8. Each agent response has **Copy** and **Print** buttons for individual export
@@ -150,22 +154,16 @@ Open your browser and go to: `http://localhost:3000`
 
 ### How it works
 
-The app uses eAP credentials (the same username and password as eAP Admin) to authenticate users. Authentication is handled server-side — credentials are never stored in the browser.
+> **Status:** The authentication and authorization approach for the SWR AI Agent is still to be determined. Until then, login uses a single placeholder credential pair from `AUTH_PLACEHOLDER_USERNAME` / `AUTH_PLACEHOLDER_PASSWORD`, implemented in `src/lib/auth-provider.ts`. Replace that file's `authenticate()` function when the plan is chosen.
 
-**Login flow:**
-1. User enters username and password
-2. Next.js calls the eBiz `AuthenticateAndGetUser` API with `applicationId: 64`
-3. eBiz validates the credentials and returns the user's account status
-4. If the account is Active, the user's identity is encrypted into a secure HttpOnly session cookie (8 hour expiry)
-5. The chat opens scoped to the user's organization — every agent prompt automatically includes the user's name and org ID
+Whatever method is chosen, the intended design is:
 
-**Account status messages** (mirrors eAP Admin exactly):
-- Inactive account → `"Your account is Inactive. Please contact your administrator."`
-- Expired account → `"Your account is Expired. Please contact your administrator."`
-- Bad credentials → `"Invalid username or password."`
+- Credentials are validated server-side and are never stored in the browser.
+- On success, the user's identity is encrypted into a secure HttpOnly session cookie (8 hour expiry).
+- Every agent prompt includes the signed-in user's identity.
 
 **Session security:**
-- Credentials are validated server-to-server (browser never calls eBiz directly)
+- Credentials are validated server-to-server (the browser never calls the authentication provider directly)
 - The session JWT is stored in an HttpOnly cookie — JavaScript cannot read it
 - `SESSION_SECRET` encrypts the cookie — must be set in both `.env` and the ECS Task Definition environment variables
 - Sessions expire after 8 hours
@@ -229,7 +227,7 @@ For full deployment setup instructions, see `FARGATE-MIGRATION-README.md`.
 | File | Purpose |
 |---|---|
 | `src/lib/auth-session.ts` | JWT encrypt/decrypt using `jose`, system context builder |
-| `app/api/auth/login/route.ts` | Validates credentials via eBiz, sets HttpOnly cookie |
+| `app/api/auth/login/route.ts` | Validates credentials, sets HttpOnly cookie |
 | `app/api/auth/me/route.ts` | Restores session from cookie on page load |
 | `app/api/auth/logout/route.ts` | Clears session cookie |
 | `components/AuthContext.tsx` | React state management for auth |

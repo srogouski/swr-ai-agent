@@ -3,9 +3,9 @@
 /**
  * components/AuthContext.tsx
  *
- * React context for eAP auth state.
+ * React context for auth state.
  * On mount calls /api/auth/me to restore an existing session.
- * Exposes loginEAP(), logout(), user, loading, error, and systemContext.
+ * Exposes login(), logout(), user, loading, error, and systemContext.
  */
 
 import {
@@ -48,7 +48,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 }
 
 type AuthContextValue = AuthState & {
-  loginEAP:      (args: { loginName: string; password: string }) => Promise<void>;
+  login:         (args: { loginName: string; password: string }) => Promise<void>;
   logout:        () => Promise<void>;
   clearError:    () => void;
   systemContext: string | null;
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .catch(() => dispatch({ type: "NO_SESSION" }));
   }, []);
 
-  const loginEAP = useCallback(async ({ loginName, password }: { loginName: string; password: string }) => {
+  const login = useCallback(async ({ loginName, password }: { loginName: string; password: string }) => {
     dispatch({ type: "SET_LOADING", payload: true });
     dispatch({ type: "CLEAR_ERROR" });
     try {
@@ -96,14 +96,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clearError = useCallback(() => dispatch({ type: "CLEAR_ERROR" }), []);
 
   const systemContext = state.user
-    ? `You are an AP Commerce AI Agent assisting ${state.user.firstName} ${state.user.lastName} (${state.user.loginName}).
-Their organization is "${state.user.organizationName}" (Organization ID: ${state.user.organizationId}).
-When searching for users or data, default to scoping results to Organization ID ${state.user.organizationId} unless the user explicitly requests a broader search.
+    ? `You are the SWR AI Agent assisting ${state.user.firstName} ${state.user.lastName} (${state.user.loginName}).
 Always address the user by their first name (${state.user.firstName}).`
     : null;
 
   return (
-    <AuthContext.Provider value={{ ...state, loginEAP, logout, clearError, systemContext }}>
+    <AuthContext.Provider value={{ ...state, login, logout, clearError, systemContext }}>
       {children}
     </AuthContext.Provider>
   );

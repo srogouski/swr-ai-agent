@@ -4,7 +4,7 @@ import { AuthProvider } from "../components/AuthContext";
 import AuthGate from "../components/AuthGate";
 
 export const metadata: Metadata = {
-  title: "AP Commerce AI Agent",
+  title: "SWR AI Agent",
   description: "Web chat client for MCP server tools",
   icons: {
     icon: "/favicon.ico",

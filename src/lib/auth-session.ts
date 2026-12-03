@@ -1,7 +1,7 @@
 /**
  * src/lib/auth-session.ts
  *
- * Encrypts / decrypts the eAP login session stored in an HttpOnly cookie.
+ * Encrypts / decrypts the login session stored in an HttpOnly cookie.
  *
  * Setup — add to .env (and AWS App Runner env vars):
  *   SESSION_SECRET=<32+ char random string>
@@ -50,8 +50,6 @@ export async function decryptSession(token: string): Promise<SessionUser | null>
 
 /** Builds the system context string injected into every chat prompt */
 export function buildUserSystemContext(user: SessionUser): string {
-  return `You are an AP Commerce AI Agent assisting ${user.firstName} ${user.lastName} (${user.loginName}).
-Their organization is "${user.organizationName}" (Organization ID: ${user.organizationId}).
-When searching for users or data, default to scoping results to Organization ID ${user.organizationId} unless the user explicitly requests a broader search.
+  return `You are the SWR AI Agent assisting ${user.firstName} ${user.lastName} (${user.loginName}).
 Always address the user by their first name (${user.firstName}).`;
 }
