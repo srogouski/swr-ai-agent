@@ -44,7 +44,7 @@ export async function authenticate(loginName: string, password: string): Promise
     user: {
       userId:           1,
       loginName:        expectedUser,
-      firstName:        "User",
+      firstName:        expectedUser,
       lastName:         "",
       organizationId:   0,
       organizationName: "SWR",

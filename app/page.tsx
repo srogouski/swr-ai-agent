@@ -699,16 +699,8 @@ export default function Page() {
             type="button"
             onClick={() => setToolbarOpen(o => !o)}
             title={toolbarOpen ? "Hide toolbar" : "Show toolbar"}
-            style={{
-              background: "none", border: "1px solid var(--line)",
-              borderRadius: 6, cursor: "pointer", padding: "5px 10px",
-              color: "var(--text)", fontSize: 11, fontFamily: "inherit",
-              fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase",
-              display: "flex", alignItems: "center", gap: 5,
-              transition: "background 0.15s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.background = "var(--surface)")}
-            onMouseLeave={e => (e.currentTarget.style.background = "none")}
+            className="ap-btn"
+            style={{ height: 34, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{toolbarOpen ? "✕" : "☰"}</span>
             {toolbarOpen ? "Hide" : "Menu"}

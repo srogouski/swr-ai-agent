@@ -50,14 +50,14 @@ export function UserBadge() {
 
   return (
     <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14 }}>
-      <div style={{ textAlign: "right" }}>
+      <div style={{ textAlign: "right", height: 34, display: "flex", flexDirection: "column", justifyContent: "center", overflow: "hidden", minWidth: 0 }}>
         <div style={{
           fontFamily: "'Inter', sans-serif",
-          fontSize: 13, fontWeight: 600, color: "var(--text)", lineHeight: 1.2,
+          fontSize: 13, fontWeight: 600, color: "var(--text)", lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
         }}>
           {user.firstName} {user.lastName}
         </div>
-        <div style={{ fontSize: 10, color: "var(--muted)", fontFamily: "var(--mono)" }}>
+        <div style={{ fontSize: 10, color: "var(--muted)", fontFamily: "var(--mono)", lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {user.organizationName}
         </div>
       </div>
@@ -65,7 +65,7 @@ export function UserBadge() {
         type="button"
         onClick={logout}
         className="ap-btn ap-btn-red"
-        style={{ fontWeight: 600, fontSize: 13 }}
+        style={{ fontWeight: 600, fontSize: 13, height: 34 }}
       >
         Sign Out
       </button>
