@@ -1,20 +1,37 @@
 {
-  "defaultServer": "local-http",
+  "defaultServer": "deepwiki",
   "servers": {
-    "local-http": {
+    "deepwiki": {
       "transport": "http",
-      "url": "http://127.0.0.1:8000/mcp"
+      "url": "https://mcp.deepwiki.com/mcp"
     },
-    "local-sse": {
-      "transport": "sse",
-      "url": "http://127.0.0.1:3001/sse"
-    },
-    "secured-http": {
+    "msdocs": {
       "transport": "http",
-      "url": "https://example.com/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_TOKEN"
-      }
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "context7": {
+      "transport": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "cloudflare-docs": {
+      "transport": "http",
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "gitmcp": {
+      "transport": "http",
+      "url": "https://gitmcp.io/docs"
+    },
+    "musicbrainz": {
+      "transport": "http",
+      "url": "https://musicbrainz.caseyjhand.com/mcp"
+    },
+    "musicbrainz-pipeworx": {
+      "transport": "http",
+      "url": "https://gateway.pipeworx.io/musicbrainz/mcp"
+    },
+    "strasmore": {
+      "transport": "http",
+      "url": "https://ai.strasmore.com/mcp"
     }
   }
 }

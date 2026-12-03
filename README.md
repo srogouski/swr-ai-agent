@@ -106,7 +106,31 @@ Copy-Item mcp.servers.example.json mcp.servers.json
 cp mcp.servers.example.json mcp.servers.json
 ```
 
-Open `mcp.servers.json` and update the server URLs to point to your MCP server environment.
+The example file lists public MCP servers that need no login, so the app works right away for testing:
+
+| Server | What it provides |
+|---|---|
+| `deepwiki` | Questions about public GitHub repos |
+| `gitmcp` | Docs and code search for any GitHub repo |
+| `msdocs` | Microsoft Learn documentation |
+| `context7` | Up-to-date library documentation |
+| `cloudflare-docs` | Cloudflare documentation |
+| `musicbrainz`, `musicbrainz-pipeworx` | Artists, bands, albums and tracks |
+| `strasmore` | US stock, options, SEC filing and economic data (queried with SQL) |
+
+These are run by third parties, so availability and data quality are not guaranteed. Do not use them for anything sensitive.
+
+To connect your own server, edit `mcp.servers.json` and add an entry. Add `headers` if the server needs a token:
+
+```json
+"my-server": {
+  "transport": "http",
+  "url": "https://example.com/mcp",
+  "headers": { "Authorization": "Bearer YOUR_TOKEN" }
+}
+```
+
+> **Note:** `mcp.servers.json` is gitignored because it can contain tokens. Never put real tokens in `mcp.servers.example.json`, which is committed.
 
 ---
 
