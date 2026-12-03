@@ -3,7 +3,7 @@
  *
  * Encrypts / decrypts the login session stored in an HttpOnly cookie.
  *
- * Setup — add to .env (and AWS App Runner env vars):
+ * Setup — add to .env (and your hosting environment's env vars):
  *   SESSION_SECRET=<32+ char random string>
  *
  * Generate one:
