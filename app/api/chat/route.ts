@@ -44,7 +44,10 @@ export async function POST(request: NextRequest) {
   const sessionUser = sessionCookie?.value
     ? await decryptSession(sessionCookie.value)
     : null;
-  const userContext = sessionUser ? buildUserSystemContext(sessionUser) : "";
+  if (!sessionUser) {
+    return NextResponse.json({ error: "Not signed in or session expired. Please sign in again." }, { status: 401 });
+  }
+  const userContext = buildUserSystemContext(sessionUser);
 
   if (!message) {
     return NextResponse.json({ error: "'message' is required." }, { status: 400 });

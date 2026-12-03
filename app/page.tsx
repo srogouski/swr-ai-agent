@@ -1,6 +1,7 @@
 "use client";
 
 import { UserBadge } from "../components/AuthGate";
+import { useAuth } from "../components/AuthContext";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import MessageChart from "../components/MessageChart";
 import RenderedMessage from "../components/RenderedMessage";
@@ -38,6 +39,7 @@ interface ISpeechRecognitionConstructor {
 const sessionStorageKey = "mcp-web-session-id";
 
 export default function Page() {
+  const { sessionExpired } = useAuth();
   const [servers, setServers] = useState<ServerSummary[]>([]);
   const [availableModels, setAvailableModels] = useState<ModelOption[]>([]);
   const [selectedServer, setSelectedServer] = useState<string>("");
@@ -197,6 +199,11 @@ export default function Page() {
         }),
         signal: abortController.signal,
       });
+
+      if (response.status === 401) {
+        sessionExpired();
+        return;
+      }
 
       if (!response.ok || !response.body) {
         const errData = await response.json().catch(() => ({})) as { error?: string };
@@ -533,6 +540,7 @@ export default function Page() {
   async function loadSavedSessions() {
     try {
       const res = await fetch("/api/sessions");
+      if (res.status === 401) { sessionExpired(); return; }
       const data = await res.json() as { sessions: NamedSessionSummary[] };
       setSavedSessions(data.sessions ?? []);
     } catch { /* silently fail */ }
@@ -563,6 +571,7 @@ export default function Page() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+        if (putRes.status === 401) { sessionExpired(); return; }
         if (!putRes.ok) {
           const putData = await putRes.json() as { error?: string };
           setError(`Failed to update session: ${putData.error ?? putRes.statusText}`);
@@ -575,6 +584,7 @@ export default function Page() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+        if (res.status === 401) { sessionExpired(); return; }
         const data = await res.json() as { session?: { id: string }; error?: string };
         if (!res.ok) {
           setError(`Failed to save session: ${data.error ?? res.statusText}`);
@@ -595,6 +605,7 @@ export default function Page() {
   async function loadNamedSession(id: string) {
     try {
       const res = await fetch(`/api/sessions?id=${encodeURIComponent(id)}`, { method: "PATCH" });
+      if (res.status === 401) { sessionExpired(); return; }
       const data = await res.json() as { session: { messages: UIMessage[]; serverName: string; name: string } };
       const loadedMessages = data.session.messages ?? [];
 
@@ -622,7 +633,8 @@ export default function Page() {
 
   async function deleteNamedSession(id: string) {
     try {
-      await fetch(`/api/sessions?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      const res = await fetch(`/api/sessions?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.status === 401) { sessionExpired(); return; }
       void loadSavedSessions();
     } catch {
       setError("Failed to delete session.");

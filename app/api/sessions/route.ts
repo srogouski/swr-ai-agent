@@ -238,10 +238,16 @@ async function deleteFileNamedSession(userId: number | undefined, id: string): P
   await fs.unlink(path.join(userDir, `${safeId}.json`));
 }
 
+/** 401 when the login cookie is missing or expired, so the UI can ask the user to sign in again. */
+function unauthorized() {
+  return NextResponse.json({ error: "Not signed in or session expired. Please sign in again." }, { status: 401 });
+}
+
 // ─── GET /api/sessions — list saved sessions for the logged-in user ───────────
 export async function GET() {
   try {
     const sessionUser = await getSessionUser();
+    if (!sessionUser) return unauthorized();
     const sessions = isProduction
       ? await getDynamoNamedSessions(sessionUser?.userId ?? 0)
       : await getFileNamedSessions(sessionUser?.userId);
@@ -256,6 +262,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const sessionUser = await getSessionUser();
+    if (!sessionUser) return unauthorized();
     const body = await request.json() as {
       name: string;
       serverName: string;
@@ -305,6 +312,7 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const sessionUser = await getSessionUser();
+    if (!sessionUser) return unauthorized();
     const id = request.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Session ID is required." }, { status: 400 });
 
@@ -328,6 +336,7 @@ export async function DELETE(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const sessionUser = await getSessionUser();
+    if (!sessionUser) return unauthorized();
     const id = request.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Session ID is required." }, { status: 400 });
 
@@ -378,6 +387,7 @@ export async function PUT(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const sessionUser = await getSessionUser();
+    if (!sessionUser) return unauthorized();
     const id = request.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Session ID is required." }, { status: 400 });
 

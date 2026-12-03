@@ -29,6 +29,7 @@ type AuthAction =
   | { type: "LOGIN_SUCCESS"; payload: SessionUser }
   | { type: "LOGIN_ERROR"; payload: string }
   | { type: "LOGOUT" }
+  | { type: "SESSION_EXPIRED" }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "CLEAR_ERROR" };
 
@@ -41,6 +42,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
     case "LOGIN_SUCCESS":    return { user: action.payload, loading: false, error: null };
     case "LOGIN_ERROR":      return { ...state, loading: false, error: action.payload };
     case "LOGOUT":           return { user: null, loading: false, error: null };
+    case "SESSION_EXPIRED":  return { user: null, loading: false, error: "Your session expired. Please sign in again." };
     case "SET_LOADING":      return { ...state, loading: action.payload };
     case "CLEAR_ERROR":      return { ...state, error: null };
     default:                 return state;
@@ -50,6 +52,8 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 type AuthContextValue = AuthState & {
   login:         (args: { loginName: string; password: string }) => Promise<void>;
   logout:        () => Promise<void>;
+  /** Call when an API returns 401 — returns the user to the login screen with a message. */
+  sessionExpired: () => void;
   clearError:    () => void;
   systemContext: string | null;
 };
@@ -93,6 +97,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: "LOGOUT" });
   }, []);
 
+  const sessionExpired = useCallback(() => dispatch({ type: "SESSION_EXPIRED" }), []);
+
   const clearError = useCallback(() => dispatch({ type: "CLEAR_ERROR" }), []);
 
   const systemContext = state.user
@@ -101,7 +107,7 @@ Always address the user by their first name (${state.user.firstName}).`
     : null;
 
   return (
-    <AuthContext.Provider value={{ ...state, login, logout, clearError, systemContext }}>
+    <AuthContext.Provider value={{ ...state, login, logout, sessionExpired, clearError, systemContext }}>
       {children}
     </AuthContext.Provider>
   );

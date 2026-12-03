@@ -47,6 +47,10 @@ export async function POST(request: NextRequest) {
       ? await decryptSession(sessionCookie.value)
       : null;
 
+    if (!sessionUser) {
+      return NextResponse.json({ error: "Not signed in or session expired. Please sign in again." }, { status: 401 });
+    }
+
     // Create a brand new chat session stamped with the user's identity
     const session = await getOrCreateSession(
       undefined, // always create new — never reuse
