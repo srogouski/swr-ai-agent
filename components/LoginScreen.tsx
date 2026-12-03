@@ -4,7 +4,7 @@
  * components/LoginScreen.tsx
  *
  * Login form. Matches the existing globals.css design language
- * (IBM Plex Sans, Barlow Condensed, AP red #d0021b, AP black #111111).
+ * (Inter, JetBrains Mono, orange accent, light surfaces).
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -32,9 +32,9 @@ export default function LoginScreen() {
 
       <header className="ap-header">
         <div className="ap-header-inner">
-          <img src="/aplogo.jpg" alt="AP" className="ap-logo" />
+          <img src="/swr-logo.svg" alt="SWR" className="ap-logo" />
           <div className="ap-header-divider" />
-          <span className="ap-header-title">Commerce AI Agent</span>
+          <span className="ap-header-title">AI Agent</span>
         </div>
       </header>
 
@@ -49,25 +49,22 @@ export default function LoginScreen() {
         <div style={{
           width: "100%",
           maxWidth: 400,
-          background: "#fff",
-          border: "1px solid var(--ap-border)",
-          borderRadius: 2,
-          boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+          background: "var(--surface)",
+          border: "1px solid var(--line)",
+          borderRadius: "var(--radius)",
           overflow: "hidden",
         }}>
 
           {/* Card header */}
           <div style={{
-            borderTop: "3px solid var(--ap-red)",
             padding: "24px 28px 20px",
             borderBottom: "1px solid var(--ap-border)",
           }}>
             <div style={{
-              fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 22,
-              fontWeight: 800,
-              letterSpacing: "0.04em",
-              textTransform: "uppercase" as const,
+              fontWeight: 700,
+              letterSpacing: "-0.02em",
               color: "var(--ap-black)",
               marginBottom: 2,
             }}>
@@ -89,7 +86,7 @@ export default function LoginScreen() {
                 gap: 8,
                 background: "#fef2f2",
                 border: "1px solid #fca5a5",
-                borderRadius: 2,
+                borderRadius: 10,
                 padding: "10px 12px",
                 marginBottom: 18,
                 fontSize: 12,
@@ -115,7 +112,7 @@ export default function LoginScreen() {
               <div style={{ marginBottom: 14 }}>
                 <label htmlFor="loginName" style={{
                   display: "block", fontSize: 10, fontWeight: 600,
-                  letterSpacing: "0.08em", textTransform: "uppercase" as const,
+                  letterSpacing: "0.12em", textTransform: "uppercase" as const, fontFamily: "var(--mono)",
                   color: "var(--ap-gray-500)", marginBottom: 6,
                 }}>
                   Username
@@ -134,10 +131,10 @@ export default function LoginScreen() {
                     width: "100%", boxSizing: "border-box" as const,
                     padding: "9px 12px",
                     border: `1px solid ${error ? "#fca5a5" : "var(--ap-gray-300)"}`,
-                    borderRadius: 2, fontSize: 13,
-                    fontFamily: "'IBM Plex Sans', sans-serif",
+                    borderRadius: 10, fontSize: 14,
+                    fontFamily: "'Inter', sans-serif",
                     color: "var(--ap-black)", outline: "none",
-                    background: loading ? "var(--ap-gray-100)" : "#fff",
+                    background: loading ? "var(--bg)" : "var(--surface)",
                   }}
                 />
               </div>
@@ -145,7 +142,7 @@ export default function LoginScreen() {
               <div style={{ marginBottom: 22 }}>
                 <label htmlFor="password" style={{
                   display: "block", fontSize: 10, fontWeight: 600,
-                  letterSpacing: "0.08em", textTransform: "uppercase" as const,
+                  letterSpacing: "0.12em", textTransform: "uppercase" as const, fontFamily: "var(--mono)",
                   color: "var(--ap-gray-500)", marginBottom: 6,
                 }}>
                   Password
@@ -163,10 +160,10 @@ export default function LoginScreen() {
                       width: "100%", boxSizing: "border-box" as const,
                       padding: "9px 36px 9px 12px",
                       border: `1px solid ${error ? "#fca5a5" : "var(--ap-gray-300)"}`,
-                      borderRadius: 2, fontSize: 13,
-                      fontFamily: "'IBM Plex Sans', sans-serif",
+                      borderRadius: 10, fontSize: 14,
+                      fontFamily: "'Inter', sans-serif",
                       color: "var(--ap-black)", outline: "none",
-                      background: loading ? "var(--ap-gray-100)" : "#fff",
+                      background: loading ? "var(--bg)" : "var(--surface)",
                     }}
                   />
                   <button
@@ -230,7 +227,7 @@ export default function LoginScreen() {
             fontSize: 10,
             color: "var(--ap-gray-500)",
           }}>
-            <span>© {new Date().getFullYear()} The Associated Press</span>
+            <span>© {new Date().getFullYear()} SWR</span>
             <span>{process.env.NEXT_PUBLIC_APP_VERSION ?? ""}</span>
           </div>
         </div>

@@ -18,15 +18,15 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     return (
       <div style={{
         minHeight: "100vh",
-        background: "#f4f4f4",
+        background: "var(--bg)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
       }}>
         <div style={{
           width: 32, height: 32,
-          border: "3px solid #e0e0e0",
-          borderTopColor: "#d0021b",
+          border: "3px solid var(--line)",
+          borderTopColor: "var(--accent)",
           borderRadius: "50%",
           animation: "spin 0.7s linear infinite",
         }} />
@@ -52,12 +52,12 @@ export function UserBadge() {
     <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14 }}>
       <div style={{ textAlign: "right" }}>
         <div style={{
-          fontFamily: "'IBM Plex Sans', sans-serif",
-          fontSize: 13, fontWeight: 600, color: "#fff", lineHeight: 1.2,
+          fontFamily: "'Inter', sans-serif",
+          fontSize: 13, fontWeight: 600, color: "var(--text)", lineHeight: 1.2,
         }}>
           {user.firstName} {user.lastName}
         </div>
-        <div style={{ fontSize: 10, color: "#ccc", letterSpacing: "0.03em" }}>
+        <div style={{ fontSize: 10, color: "var(--muted)", fontFamily: "var(--mono)" }}>
           {user.organizationName}
         </div>
       </div>
@@ -65,7 +65,7 @@ export function UserBadge() {
         type="button"
         onClick={logout}
         className="ap-btn ap-btn-red"
-        style={{ fontWeight: 600, fontSize: 14, letterSpacing: "0.04em", boxShadow: "0 2px 8px rgba(229,57,53,0.10)" }}
+        style={{ fontWeight: 600, fontSize: 13 }}
       >
         Sign Out
       </button>

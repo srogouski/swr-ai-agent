@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44" width="120" height="44" role="img" aria-label="SWR">
+  <!-- PLACEHOLDER logo. Replace this file with the official SWR logo. -->
+  <rect x="0" y="6" width="5" height="32" rx="2.5" fill="#d9480f"/>
+  <text x="14" y="34" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="30" font-weight="600" letter-spacing="-1" fill="#1b1d22">SWR<tspan fill="#d9480f">.</tspan></text>
+</svg>

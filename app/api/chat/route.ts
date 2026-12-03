@@ -8,7 +8,7 @@ export async function OPTIONS() {
 }
 
 import { createMCPClient } from "@ai-sdk/mcp";
-import { openai } from "@ai-sdk/openai";
+import { getLanguageModel } from "../../../src/lib/llm";
 import { streamText, stepCountIs } from "ai";
 import { appendMessage, buildConversationPrompt, getOrCreateSession, saveSession } from "../../../src/lib/session-store";
 import { loadServerRegistry, pickServerConfig } from "../../../src/lib/server-registry";
@@ -243,7 +243,7 @@ const ALL_SERVERS_KEY = "__all__";
           : "";
 
         const result = streamText({
-          model: openai(model),
+          model: getLanguageModel(model),
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           tools: mergedTools as any,
           prompt,

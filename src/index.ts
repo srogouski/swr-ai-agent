@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 import { createMCPClient } from "@ai-sdk/mcp";
-import { openai } from "@ai-sdk/openai";
+import { getLanguageModel } from "./lib/llm.js";
 import { generateText } from "ai";
 import { listServers, loadServerRegistry, pickServerConfig } from "./lib/server-registry.js";
 
@@ -67,7 +67,7 @@ try {
 
   const model = process.env.OPENAI_MODEL ?? "gpt-4.1-mini";
   const result = await generateText({
-    model: openai(model),
+    model: getLanguageModel(model),
     tools,
     prompt,
   });

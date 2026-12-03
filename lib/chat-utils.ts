@@ -159,14 +159,14 @@ export function formatMcpOutput(output: unknown): unknown {
 // ─── Print styles ────────────────────────────────────────────────────────────
 
 export const SHARED_PRINT_STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
-  body { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; color: #111111; margin: 0; padding: 32px; background: #f4f4f4; }
-  .export-header { background: #111111; border-bottom: 3px solid #d0021b; padding: 16px 32px; margin: -32px -32px 24px; display: flex; align-items: center; gap: 16px; }
-  .export-header h1 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; margin: 0; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  body { font-family: 'Inter', sans-serif; font-size: 13px; color: #111111; margin: 0; padding: 32px; background: #f4f4f4; }
+  .export-header { background: #ffffff; border-bottom: 1px solid #e3e1dc; padding: 16px 32px; margin: -32px -32px 24px; display: flex; align-items: center; gap: 16px; }
+  .export-header h1 { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #1b1d22; margin: 0; }
   .meta { color: #767676; font-size: 11px; margin-bottom: 20px; letter-spacing: 0.02em; }
   .message { margin-bottom: 12px; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); page-break-inside: avoid; }
   .message.user .author { background: transparent; border-left: 3px solid #111111; padding: 7px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #111111; }
-  .message.assistant .author { background: transparent; border-left: 3px solid #d0021b; padding: 7px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #d0021b; }
+  .message.assistant .author { background: transparent; border-left: 3px solid #d9480f; padding: 7px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #d9480f; }
   .message.user .content { background: #f8f8f8; }
   .message.assistant .content { background: #ffffff; }
   .content { padding: 14px 16px; white-space: normal; line-height: 1.7; font-size: 13px; }

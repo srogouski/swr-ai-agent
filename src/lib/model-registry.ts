@@ -1,3 +1,5 @@
+import { getBaseUrl } from "./llm";
+
 type OpenAIModelListResponse = {
   data?: Array<{ id?: string }>;
 };
@@ -106,6 +108,14 @@ async function discoverModelsFromOpenAI(): Promise<string[]> {
 }
 
 export async function getAllowedModelIds(): Promise<string[]> {
+  // Custom OpenAI-compatible provider: model IDs are provider-specific, so only
+  // use the ones configured explicitly instead of OpenAI discovery/defaults.
+  if (getBaseUrl()) {
+    const configured = parseCsvModels(process.env.OPENAI_MODELS);
+    const defaultModelId = (process.env.OPENAI_MODEL ?? "").trim();
+    return unique(defaultModelId ? [defaultModelId, ...configured] : configured);
+  }
+
   const fromEnv = parseCsvModels(process.env.OPENAI_MODELS);
   const discovered = fromEnv.length > 0 ? fromEnv : await discoverModelsFromOpenAI();
   const fallback = discovered.length > 0 ? discovered : DEFAULT_MODELS;

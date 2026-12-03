@@ -329,10 +329,10 @@ export default function Page() {
   <title>${title}</title>
   <style>${inlinedCss}</style>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
-    body { background: #f4f4f4; padding: 32px; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; color: #111; }
-    .export-print-header { background: #111; border-bottom: 3px solid #d0021b; padding: 14px 24px; margin: -32px -32px 24px; display: flex; align-items: center; gap: 12px; }
-    .export-print-header h1 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; margin: 0; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    body { background: #f4f4f4; padding: 32px; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; color: #111; }
+    .export-print-header { background: #fff; border-bottom: 1px solid #e3e1dc; padding: 14px 24px; margin: -32px -32px 24px; display: flex; align-items: center; gap: 12px; }
+    .export-print-header h1 { font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #1b1d22; margin: 0; }
     .export-print-meta { font-size: 11px; color: #767676; margin-bottom: 20px; letter-spacing: 0.02em; }
     .ap-message { margin-bottom: 16px; page-break-inside: avoid; }
     .ap-action-btn { display: none !important; }
@@ -341,7 +341,7 @@ export default function Page() {
   </style>
 </head>
 <body>
-  <div class="export-print-header"><h1>Commerce AI Agent</h1></div>
+  <div class="export-print-header"><h1>SWR AI Agent</h1></div>
   <div class="export-print-meta">${metaLine}</div>
   ${bodyHtml}
 </body>
@@ -687,23 +687,23 @@ export default function Page() {
       {/* AP Header */}
       <header className="ap-header">
         <div className="ap-header-inner">
-          <img src="/aplogo.jpg" alt="AP" className="ap-logo" />
+          <img src="/swr-logo.svg" alt="SWR" className="ap-logo" />
           <div className="ap-header-divider" />
-          <span className="ap-header-title">Commerce AI Agent</span>
+          <span className="ap-header-title">AI Agent</span>
           <div style={{ flex: 1 }} />
           <button
             type="button"
             onClick={() => setToolbarOpen(o => !o)}
             title={toolbarOpen ? "Hide toolbar" : "Show toolbar"}
             style={{
-              background: "none", border: "1px solid rgba(255,255,255,0.25)",
+              background: "none", border: "1px solid var(--line)",
               borderRadius: 6, cursor: "pointer", padding: "5px 10px",
-              color: "#fff", fontSize: 11, fontFamily: "inherit",
+              color: "var(--text)", fontSize: 11, fontFamily: "inherit",
               fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase",
               display: "flex", alignItems: "center", gap: 5,
               transition: "background 0.15s",
             }}
-            onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.1)")}
+            onMouseEnter={e => (e.currentTarget.style.background = "var(--surface)")}
             onMouseLeave={e => (e.currentTarget.style.background = "none")}
           >
             <span style={{ fontSize: 14, lineHeight: 1 }}>{toolbarOpen ? "✕" : "☰"}</span>
@@ -735,7 +735,7 @@ export default function Page() {
             ))}
           </select>
 
-          <div style={{ width: 1, height: 24, background: "#e0e0e0", margin: "0 4px" }} />
+          <div style={{ width: 1, height: 24, background: "var(--line)", margin: "0 4px" }} />
 
           <button type="button" className="ap-btn" onClick={() => promptSaveAndThen(resetSession)} disabled={loading}>
             New Session
@@ -764,7 +764,7 @@ export default function Page() {
             Export
           </button>
 
-          <div style={{ width: 1, height: 24, background: "#e0e0e0", margin: "0 4px" }} />
+          <div style={{ width: 1, height: 24, background: "var(--line)", margin: "0 4px" }} />
 
           <span className="ap-meta-item">
             <strong>Session:</strong> {sessionId || "New session"}
@@ -866,7 +866,7 @@ export default function Page() {
                   style={{
                     background: "none", border: "none", cursor: "pointer",
                     padding: "4px 6px", display: "flex", alignItems: "center",
-                    color: isListening ? "#e53935" : "var(--ap-gray-500)",
+                    color: isListening ? "var(--accent)" : "var(--ap-gray-500)",
                     transition: "color 0.15s",
                   }}
                 >
@@ -889,7 +889,7 @@ export default function Page() {
                 {loading ? (
                   <button type="button" onClick={stopStream}
                     className="ap-btn ap-btn-red"
-                    style={{ padding: "6px 14px", fontSize: 13, background: "#d0021b", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    style={{ padding: "6px 14px", fontSize: 13, background: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                       <rect x="2" y="2" width="10" height="10" rx="2"/>
                     </svg>
@@ -897,7 +897,7 @@ export default function Page() {
                 ) : (
                   <button type="submit" className="ap-btn"
                     disabled={!input.trim()}
-                    style={{ padding: "6px 20px", fontSize: 13, background: "#1e7e34", color: "#fff", border: "none", borderRadius: 4, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", cursor: "pointer" }}>
+                    style={{ padding: "6px 20px", fontSize: 13, background: "var(--accent)", color: "#fff", border: "none", borderRadius: 999, fontWeight: 600, cursor: "pointer", opacity: input.trim() ? 1 : 0.55 }}>
                     SEND
                   </button>
                 )}
@@ -939,7 +939,7 @@ export default function Page() {
               )}
             </div>
           )}
-          {error ? <span style={{ fontSize: 12, color: "#d0021b" }}>{error}</span> : null}
+          {error ? <span style={{ fontSize: 12, color: "var(--accent)" }}>{error}</span> : null}
         </div>
       </div>
 
@@ -962,9 +962,8 @@ export default function Page() {
       {toast && (
         <div style={{
           position: "fixed", bottom: 32, left: "50%", transform: "translateX(-50%)",
-          background: "#111111", color: "#fff", padding: "10px 22px",
-          borderRadius: 2, fontSize: 13, fontWeight: 600, letterSpacing: "0.03em",
-          boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
+          background: "var(--text)", color: "var(--bg)", padding: "10px 22px",
+          borderRadius: 999, fontSize: 13, fontWeight: 600,
           zIndex: 2000, pointerEvents: "none",
           animation: "fadeInUp 0.2s ease"
         }}>
